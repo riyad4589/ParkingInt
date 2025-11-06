@@ -41,6 +41,14 @@ export class AdminDashboard implements OnInit{
   places: Place[] = [];
   parkings: Parking[] = [];
   users:User[]=[];
+  roleSelection: Record<number, 'ADMIN' | 'CUSTOMER'> = {};
+  showAddUserForm = false;
+  newUser: { name: string; email: string; password: string; role: 'ADMIN' | 'CUSTOMER' } = {
+    name: '',
+    email: '',
+    password: '',
+    role: 'CUSTOMER'
+  };
 
 
   // Dash Stats
@@ -66,6 +74,33 @@ export class AdminDashboard implements OnInit{
      opening_hours:0
   }
 
+  addUser(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+    if (!this.newUser.name?.trim()) { this.errorMessage = 'Veuillez saisir un nom'; return; }
+    if (!this.newUser.email?.trim()) { this.errorMessage = 'Veuillez saisir un email'; return; }
+    if (!this.newUser.password?.trim()) { this.errorMessage = 'Veuillez saisir un mot de passe'; return; }
+    this.loading = true;
+    this.authService.register({
+      name: this.newUser.name,
+      email: this.newUser.email,
+      password: this.newUser.password,
+      role: this.newUser.role
+    }).subscribe({
+      next: () => {
+        this.successMessage = 'Utilisateur créé avec succès';
+        this.showAddUserForm = false;
+        this.newUser = { name: '', email: '', password: '', role: 'CUSTOMER' };
+        this.loadUsers();
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erreur création utilisateur', err);
+        this.errorMessage = err?.error?.message || 'Echec de création utilisateur';
+        this.loading = false;
+      }
+    });
+  }
   //Edit Palce
 showEditPlaceForm = false;
 editingPlace: Place | null = null;
@@ -77,6 +112,17 @@ editPlaceData: Place = {
       price:0,
       parkingName:''
 };
+  // Edit Booking
+  showEditBookingForm = false;
+  editingBooking: Booking | null = null;
+  editBookingData: Booking = {
+    bookingId: 0,
+    userId: 0,
+    parkingId: 0,
+    placeId: 0,
+    startTime: new Date(),
+    endTime: new Date()
+  };
   // Add New Place
   newPlace: Place = {
       placeId:0,
@@ -153,9 +199,30 @@ newParking : Parking={
       console.log('recieved users :',users);
 
       this.users=users;
+      (users || []).forEach((u: any) => {
+        const id = u.userId ?? u.id;
+        if (id !== undefined && id !== null) {
+          this.roleSelection[id] = u.role;
+        }
+      });
       this.loading=false;
     }
    });
+  }
+
+  onDeleteUser(userId: number): void {
+    if (!confirm('Supprimer cet utilisateur ?')) { return; }
+    this.userservice.deleteUser(userId).subscribe({
+      next: () => this.loadUsers(),
+      error: (err) => console.error('Erreur suppression user', err)
+    });
+  }
+
+  onApplyRole(userId: number, role: 'ADMIN' | 'CUSTOMER'): void {
+    this.userservice.changeUserRole(userId, role).subscribe({
+      next: () => this.loadUsers(),
+      error: (err) => console.error('Erreur changement de rôle', err)
+    });
   }
 
 //load Parkings
@@ -322,6 +389,37 @@ newParking : Parking={
   this.showEditPlaceForm = true;
 }
 
+ editBooking(booking: Booking): void {
+  this.editingBooking = { ...booking };
+  this.editBookingData = { ...booking } as Booking;
+  this.showEditBookingForm = true;
+}
+
+  updateBooking(): void {
+    if (!this.editingBooking) return;
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    if (!this.editBookingData.startTime || !this.editBookingData.endTime) {
+      this.errorMessage = 'Veuillez renseigner startTime et endTime';
+      return;
+    }
+
+    const id = this.editingBooking.bookingId!;
+    this.bookingService.updateBooking(id, this.editBookingData).subscribe({
+      next: (resp) => {
+        this.successMessage = 'Booking updated successfully!';
+        this.showEditBookingForm = false;
+        this.editingBooking = null;
+        this.loadBookings();
+      },
+      error: (err) => {
+        console.error('Error updating booking:', err);
+        this.errorMessage = err?.error?.message || 'Failed to update booking';
+      }
+    });
+  }
+
 
 
  updatePlace(): void {
@@ -459,9 +557,7 @@ addParking():void{
 
 
 
-  editBooking(booking: Booking): void {
-    console.log('Edit booking:', booking);
-  }
+ 
 
 
 

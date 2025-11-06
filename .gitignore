@@ -1,0 +1,11 @@
+# Fichiers IDE
+.idea/
+.vscode/
+
+# Fichiers de build Java/Maven
+/target/
+*.jar
+
+# Fichiers de build Node.js
+/node_modules/
+/dist/

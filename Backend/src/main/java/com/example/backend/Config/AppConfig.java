@@ -1,6 +1,9 @@
 package com.example.backend.Config;
 
+import com.example.backend.Model.Admin;
+import com.example.backend.Model.Role;
 import com.example.backend.repository.UserRepository;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -41,6 +44,21 @@ public class AppConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public CommandLineRunner seedDefaultAdmin(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        return args -> {
+            String email = "admin@gmail.com";
+            if (userRepository.findByEmail(email) == null) {
+                Admin admin = new Admin();
+                admin.setName("admin");
+                admin.setEmail(email);
+                admin.setPassword(passwordEncoder.encode("admin123"));
+                admin.setRole(Role.ADMIN);
+                userRepository.save(admin);
+            }
+        };
     }
 }
 

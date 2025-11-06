@@ -16,6 +16,7 @@ public class ParkingDto {
     private Long occupied_places;
     private Long blocked_places;
     private String opening_hours;
+    private Long price;
 
     public Long getParkingId() {
         return parkingId;
@@ -81,5 +82,13 @@ public class ParkingDto {
 
     public void setOpening_hours(String opening_hours) {
         this.opening_hours = opening_hours;
+    }
+
+    public Long getPrice() {
+        return price;
+    }
+
+    public void setPrice(Long price) {
+        this.price = price;
     }
 }

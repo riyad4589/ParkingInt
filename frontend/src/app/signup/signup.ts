@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SpotIconComponent } from '../shared/spot-icon/spot-icon.component';
 import { FormGroup , FormBuilder,Validators,ReactiveFormsModule } from '@angular/forms';
 import { Authservice ,RegisterRequest} from '../authservice';
 import { Router } from '@angular/router';
@@ -7,7 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-signup',
-  imports: [CommonModule,ReactiveFormsModule],
+  imports: [CommonModule,ReactiveFormsModule,SpotIconComponent],
   templateUrl: './signup.html',
   styleUrl: './signup.css'
 })

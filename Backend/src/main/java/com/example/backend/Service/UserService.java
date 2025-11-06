@@ -9,5 +9,6 @@ public interface UserService {
     UserDto updateUser(UserDto userDto,Long id);
     UserDto changePassword(UserDto userDto,Long id);
     void deleteUser(Long id);
+    UserDto changeRole(Long id, com.example.backend.Model.Role role);
 
 }

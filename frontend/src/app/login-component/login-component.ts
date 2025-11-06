@@ -4,12 +4,13 @@ import { Authservice } from '../authservice';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonModule } from '@angular/common';
+import { SpotIconComponent } from '../shared/spot-icon/spot-icon.component';
 
 
 
 @Component({
   selector: 'app-login-component',
-  imports: [ReactiveFormsModule,CommonModule],
+  imports: [ReactiveFormsModule,CommonModule,SpotIconComponent],
   templateUrl: './login-component.html',
   styleUrl: './login-component.css'
 })
@@ -19,6 +20,7 @@ export class LoginComponent implements OnInit {
   loading = false;
   errorMessage = '';
   successMessage = '';
+  showPassword = false;
 
     constructor(
     private formBuilder: FormBuilder,
@@ -96,5 +98,9 @@ export class LoginComponent implements OnInit {
 goToSignup(){
       this.router.navigate(['/signup']);
 
+}
+
+togglePasswordVisibility(): void {
+  this.showPassword = !this.showPassword;
 }
 }

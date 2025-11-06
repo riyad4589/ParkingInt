@@ -7,8 +7,10 @@ import com.example.backend.Model.ParkingPlace;
 import com.example.backend.mapper.ParkingPlaceMapper;
 import com.example.backend.repository.ParkingPlaceRepository;
 import com.example.backend.repository.ParkingRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -29,16 +31,19 @@ public class ParkingPlaceServiceImpl implements ParkingPlaceService {
     public ParkingPlaceDto addPlace(ParkingPlaceDto dto){
         System.out.println("Received DTO: " + dto);
 
-        // Validate parkingId is not null
-//        if (dto.getParkingId() == null) {
-//            throw new IllegalArgumentException("Parking ID cannot be null");
-//        }
-        if (dto.getParkingName() == null) {
-            throw new IllegalArgumentException("Parking ID cannot be null");
+        // Résoudre le parking via id prioritaire, sinon par nom
+        Parking parking = null;
+        if (dto.getParkingId() != null) {
+            parking = parkingService.findById(dto.getParkingId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking introuvable pour id=" + dto.getParkingId()));
+        } else if (dto.getParkingName() != null && !dto.getParkingName().isBlank()) {
+            parking = parkingService.getParkingByNameIgnoreCase(dto.getParkingName());
+            if (parking == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking introuvable: " + dto.getParkingName());
+            }
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "parkingId ou parkingName est requis");
         }
-
-        // Get the ACTUAL parking entity from database
-        Parking parking = parkingService.getParkingByNameIgnoreCase(dto.getParkingName());
 
         // Create entity
         ParkingPlace place = new ParkingPlace();
@@ -74,12 +79,22 @@ public class ParkingPlaceServiceImpl implements ParkingPlaceService {
         return parkingPlaceMapper.toDtos(places);
     }
     public ParkingPlaceDto updatePlace(ParkingPlaceDto dto,Long id){
-        ParkingPlace place = parkingPlaceRepository.findById(id).orElseThrow(()->new RuntimeException("place not found"));
+        ParkingPlace place = parkingPlaceRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "place not found"));
         place.setAvailablty(dto.getAvailablty());
         place.setNumber(dto.getNumber());
         place.setStatus(dto.getStatus());
-        Parking parking = parkingService.getParkingByNameIgnoreCase(dto.getParkingName());
-        place.setParking(parking);
+        // Mise à jour du parking cible via id prioritaire, sinon par nom (si fourni)
+        if (dto.getParkingId() != null) {
+            Parking parkingById = parkingService.findById(dto.getParkingId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking introuvable pour id=" + dto.getParkingId()));
+            place.setParking(parkingById);
+        } else if (dto.getParkingName() != null && !dto.getParkingName().isBlank()) {
+            Parking parkingByName = parkingService.getParkingByNameIgnoreCase(dto.getParkingName());
+            if (parkingByName == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Parking introuvable: " + dto.getParkingName());
+            }
+            place.setParking(parkingByName);
+        }
 
         ParkingPlace saved = parkingPlaceRepository.save(place);
         return parkingPlaceMapper.toDto(saved);

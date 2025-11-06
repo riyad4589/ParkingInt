@@ -199,6 +199,32 @@ button:disabled {
   font-size: 12px;
 }
 
+/* Role actions - modern inline controls */
+.role-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%23999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 10px center;
+  padding-right: 32px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.apply-role-btn {
+  background-color: #0d6efd;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+
 .status-badge {
   padding: 4px 8px;
   border-radius: 3px;

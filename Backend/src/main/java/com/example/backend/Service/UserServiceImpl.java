@@ -1,6 +1,7 @@
 package com.example.backend.Service;
 
 import com.example.backend.Dto.UserDto;
+import com.example.backend.Model.Role;
 import com.example.backend.Model.User;
 import com.example.backend.mapper.UserMapper;
 import com.example.backend.repository.UserRepository;
@@ -51,6 +52,16 @@ public class UserServiceImpl implements UserService{
     }
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
+    }
+
+    public UserDto changeRole(Long id, Role role) {
+        User user = userRepository.findById(id).orElse(null);
+        if (user == null) {
+            throw new RuntimeException("user not found");
+        }
+        user.setRole(role);
+        User saved = userRepository.save(user);
+        return userMapper.toDto(saved);
     }
 
 }

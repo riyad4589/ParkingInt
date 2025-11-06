@@ -2,6 +2,8 @@ package com.example.backend.Service;
 
 import com.example.backend.Dto.ParkingDto;
 import com.example.backend.Model.Parking;
+import com.example.backend.Model.ParkingPlace;
+import com.example.backend.Model.Status;
 import com.example.backend.mapper.ParkingMapper;
 import com.example.backend.repository.ParkingRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -24,6 +26,22 @@ public class ParkingServiceImpl  implements ParkingService{
 
     public ParkingDto addParking(ParkingDto parkingDto){
         Parking parking =  parkingMapper.toEntity(parkingDto);
+
+        // Si une capacité est fournie dans le DTO, on génère les places pour refléter la capacité
+        if (parkingDto.getCapacity() != null && parkingDto.getCapacity() > 0) {
+            long capacity = parkingDto.getCapacity();
+            for (long i = 1; i <= capacity; i++) {
+                ParkingPlace place = new ParkingPlace();
+                place.setNumber(i);
+                place.setAvailablty(true);
+                place.setStatus(Status.AVAILABLE);
+                place.setParking(parking);
+                if (parkingDto.getPrice() != null) {
+                    place.setPrice(parkingDto.getPrice());
+                }
+                parking.getPlaces().add(place);
+            }
+        }
         Parking saved = parkingRepository.save(parking);
         return parkingMapper.toDto(saved);
 

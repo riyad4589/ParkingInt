@@ -2,6 +2,7 @@ package com.example.backend.Controller;
 
 import com.example.backend.Dto.UserDto;
 import com.example.backend.Service.UserService;
+import com.example.backend.Model.Role;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,6 +27,7 @@ public class UserController {
 
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{userId}")
     public void deleteUser(@PathVariable Long userId) {
         userService.deleteUser(userId);
@@ -33,6 +35,7 @@ public class UserController {
 
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("update/{userId}")
     public UserDto updateUser(@RequestBody UserDto userDto, @PathVariable Long userId) {
         return userService.updateUser(userDto, userId);
@@ -41,5 +44,11 @@ public class UserController {
     @PutMapping("password/{userId}")
     public  UserDto changePassWord(@RequestBody UserDto userDto,@PathVariable Long userId){
         return userService.changePassword(userDto,userId);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("role/{userId}")
+    public UserDto changeRole(@PathVariable Long userId, @RequestParam Role role) {
+        return userService.changeRole(userId, role);
     }
 }

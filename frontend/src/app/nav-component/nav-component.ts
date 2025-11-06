@@ -20,15 +20,20 @@ export class NavComponent implements OnInit {
 
   guestMenuItems = [
     { name: 'HOME', route: '/', icon: 'home' },
+    { name: 'About us', route: '/About', icon: 'info' },
     { name: 'Login', route: '/login', icon: 'login' },
-    { name: 'Signup', route: '/signup', icon: 'person_add' },
-    { name: 'About us', route: '/About', icon: 'info' }
+    { name: 'Signup', route: '/signup', icon: 'person_add' }
   ];
 
-  userMenuItems = [
-    { name: 'HOME', route: '/', icon: 'home' },
+  adminMenuItems = [
+    { name: 'Admin Dashboard', route: '/admin-dashboard', icon: 'admin_panel_settings' },
     { name: 'Profile', route: '/profil', icon: 'account_circle' },
-    { name: 'About us', route: '/About', icon: 'info' },
+    { name: 'Logout', route: '/logout', icon: 'logout' }
+  ];
+
+  customerMenuItems = [
+    { name: 'My Dashboard', route: '/customer-Dash', icon: 'dashboard' },
+    { name: 'Profile', route: '/profil', icon: 'account_circle' },
     { name: 'Logout', route: '/logout', icon: 'logout' }
   ];
 
@@ -54,7 +59,8 @@ export class NavComponent implements OnInit {
     }
   }
   get menuItems() {
-    return this.isLoggedIn ? this.userMenuItems : this.guestMenuItems;
+    if (!this.isLoggedIn) return this.guestMenuItems;
+    return this.userRole === 'ADMIN' ? this.adminMenuItems : this.customerMenuItems;
   }
 
   toggleSidebar() {

@@ -41,6 +41,13 @@ export class Userservice {
     return this.http.delete(`${this.apiUrl}/${id}`,{headers:this.getAuthHeader()});
   }
 
+  changeUserRole(userId: number, role: 'ADMIN' | 'CUSTOMER'): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/role/${userId}`, null, {
+      headers: this.getAuthHeader(),
+      params: { role }
+    });
+  }
+
   updateUser(id: number | undefined, user: UpdateProfileRequest): Observable<any> {
     if (!id) {
       throw new Error('User ID is required');
